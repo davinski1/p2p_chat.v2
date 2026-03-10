@@ -1,0 +1,28 @@
+[package]
+name = "p2p_chat_relay"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "relay-server"
+path = "src/main.rs"
+
+[dependencies]
+libp2p = { version = "0.54", features = [
+    "tokio",
+    "noise",
+    "yamux",
+    "tcp",
+    "quic",
+    "dns",
+    "identify",
+    "kad",
+    "relay",
+    "macros",
+    "ed25519",
+] }
+tokio = { version = "1", features = ["full"] }
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+clap = { version = "4", features = ["derive"] }
