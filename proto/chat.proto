@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package p2p_chat;
+
+// === Core message types ===
+
+message ChatMessage {
+    string id = 1;                    // UUID v4
+    string sender_peer_id = 2;        // libp2p PeerId
+    string recipient_peer_id = 3;
+    uint64 timestamp_ms = 4;          // Unix millis
+    oneof payload {
+        TextContent text = 5;
+        KeyExchangePayload key_exchange = 6;
+        DeliveryAck ack = 7;
+    }
+}
+
+message TextContent {
+    bytes ciphertext = 1;             // XChaCha20-Poly1305 encrypted
+    bytes nonce = 2;                  // 24-byte nonce
+    bytes sender_public_key = 3;      // X25519 ephemeral or static
+}
+
+message KeyExchangePayload {
+    bytes x25519_public_key = 1;      // 32-byte X25519 public key
+    bytes ed25519_public_key = 2;     // For identity verification
+    bytes signature = 3;             // Ed25519 signature over x25519 key
+}
+
+message DeliveryAck {
+    string message_id = 1;           // ID of message being acknowledged
+    AckStatus status = 2;
+}
+
+enum AckStatus {
+    ACK_STATUS_UNSPECIFIED = 0;
+    ACK_STATUS_DELIVERED = 1;
+    ACK_STATUS_READ = 2;
+}
+
+// === Protocol request/response wrappers ===
+
+message ChatRequest {
+    ChatMessage message = 1;
+}
+
+message ChatResponse {
+    bool success = 1;
+    string error = 2;
+}
